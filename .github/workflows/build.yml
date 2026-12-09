@@ -33,19 +33,18 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Docker builder
-        uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d # v2.4.0
-        with:
-          cache-key: kaiserlich-dev/ci-images/ruby-${{ matrix.ruby }}
-          nofallback: true
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build and push
-        uses: useblacksmith/build-push-action@9b0579bbec7a6cad2f171596c57e7ac1e7658850 # v2.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ruby
           push: true
           build-args: RUBY_VERSION=${{ matrix.ruby }}
           tags: |
             ${{ env.REGISTRY }}/kaiserlich-dev/ci-images/ruby:${{ matrix.ruby }}
+          cache-from: type=gha,scope=ruby-${{ matrix.ruby }}
+          cache-to: type=gha,scope=ruby-${{ matrix.ruby }},mode=max
 
   node:
     runs-on: blacksmith-4vcpu-ubuntu-2404
@@ -71,16 +70,15 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Docker builder
-        uses: useblacksmith/setup-docker-builder@9657a6e02ca6445e6d6ce5ffaf370f4828dea50d # v2.4.0
-        with:
-          cache-key: kaiserlich-dev/ci-images/node-${{ matrix.node }}
-          nofallback: true
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build and push
-        uses: useblacksmith/build-push-action@9b0579bbec7a6cad2f171596c57e7ac1e7658850 # v2.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: node
           push: true
           build-args: NODE_VERSION=${{ matrix.node }}
           tags: |
             ${{ env.REGISTRY }}/kaiserlich-dev/ci-images/node:${{ matrix.node }}
+          cache-from: type=gha,scope=node-${{ matrix.node }}
+          cache-to: type=gha,scope=node-${{ matrix.node }},mode=max
